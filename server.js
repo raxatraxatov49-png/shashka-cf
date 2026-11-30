@@ -274,6 +274,7 @@ const PERMISSIONS = {
   admin_manage: '👑 Админдерді басқару',
   coins: '🪙 Койн беру',
   vip: '👑 VIP беру',
+  rank: '🏅 Ранг көтеру',
   user_ban: '⛔ Пайдаланушыны блоктау'
 };
 
@@ -1145,6 +1146,101 @@ function rkSeasonWins(userId) {
   const e = globalRating.users[String(userId)];
 
   return e && e.sk === globalRating.seasonStart ? (e.sw || 0) : 0;
+}
+
+// Админ ойыншының рангын қолмен қояды: ранг 1..9 (RK_WINS бойынша жеңіс саны қойылады)
+function setUserRank(userId, rankNumber) {
+  const id = String(userId);
+  const tier = Math.trunc(Number(rankNumber)) - 1;
+
+  if (!Number.isFinite(tier) || tier < 0 || tier >= RK_WINS.length) {
+    return { ok: false };
+  }
+
+  rkRoll();
+
+  const u = users.get(id);
+  const p = profiles.get(id) || {};
+
+  const entry = globalRating.users[id] || {
+    name: '',
+    username: '',
+    avatar: null,
+    points: 0,
+    wins: 0,
+    games: 0,
+    wk: 0,
+    wp: 0
+  };
+
+  entry.name = String(
+    entry.name || (u && u.name) || p.name || p.username || ''
+  ).slice(0, 40);
+  entry.username = entry.username || (u && u.username) || p.username || '';
+  entry.avatar = entry.avatar || (u && u.avatar) || null;
+
+  const before = rkTier(
+    entry.sk === globalRating.seasonStart ? (entry.sw || 0) : 0
+  );
+
+  entry.sk = globalRating.seasonStart;
+  entry.sw = RK_WINS[tier];
+
+  globalRating.users[id] = entry;
+  grSaveNow();
+
+  return { ok: true, before, after: tier, wins: entry.sw };
+}
+
+// ID немесе @username бойынша ойыншыны табады
+function resolveRankTarget(ref) {
+  ref = String(ref || '').trim();
+
+  if (/^\d+$/.test(ref)) {
+    return hasOwn(stats.users, ref) || globalRating.users[ref] ? ref : null;
+  }
+
+  return findUserByUsername(ref);
+}
+
+const RANK_TEXTS = {
+  kk: n => `🏅 Сенің рангың көтерілді! Жаңа ранг: <b>${n}</b>`,
+  uz: n => `🏅 Darajangiz oshirildi! Yangi daraja: <b>${n}</b>`,
+  ru: n => `🏅 Ваш ранг повышен! Новый ранг: <b>${n}</b>`,
+  kaa: n => `🏅 Сиздиң рангыңыз көтерилди! Жаңа ранг: <b>${n}</b>`
+};
+
+// Рангты қойып, ойыншыға хабар жібереді. Қайтарады: { ok, text }
+async function applyRank(targetId, rankNumber) {
+  const r = setUserRank(targetId, rankNumber);
+
+  if (!r.ok) return { ok: false };
+
+  // Мини аппта ашық болса, ранг бірден жаңарады
+  try { send(users.get(String(targetId)), rkPayload(String(targetId))); } catch (e) {}
+
+  if (r.after > r.before) {
+    try {
+      const lang = getLang(targetId);
+
+      await telegramApi('sendMessage', {
+        chat_id: targetId,
+        parse_mode: 'HTML',
+        text: (RANK_TEXTS[lang] || RANK_TEXTS.kk)(r.after + 1)
+      });
+    } catch (error) {
+      console.error('Ранг хабары жіберілмеді:', error.message);
+    }
+  }
+
+  return {
+    ok: true,
+    text:
+      '✅ <b>РАНГ ҚОЙЫЛДЫ</b>\n\n' +
+      `🆔 ID: <code>${escapeHtml(String(targetId))}</code>\n` +
+      `🏅 Ранг: <b>${r.before + 1}</b> → <b>${r.after + 1}</b> (барлығы ${RK_WINS.length})\n` +
+      `🏆 Маусымдағы жеңіс: <b>${r.wins}</b>`
+  };
 }
 
 function rkPayload(userId) {
@@ -2788,6 +2884,13 @@ function adminKeyboard(adminId) {
     }]);
   }
 
+  if (hasPermission(adminId, 'rank')) {
+    rows.push([{
+      text: '🏅 Ранг көтеру',
+      callback_data: 'adm:rank'
+    }]);
+  }
+
   if (hasPermission(adminId, 'user_ban')) {
     rows.push([{
       text: '⛔ Пайдаланушыны блоктау',
@@ -2962,6 +3065,8 @@ function requiredPermission(data) {
   if (data.startsWith('adm:coins')) return 'coins';
 
   if (data.startsWith('adm:vip')) return 'vip';
+
+  if (data.startsWith('adm:rank')) return 'rank';
 
   if (data.startsWith('adm:ban')) return 'user_ban';
 
@@ -3220,6 +3325,34 @@ async function handleAdminCallback(query) {
       messageId,
       '🪙 <b>КОЙН БЕРУ</b>\n\n' +
       'Койн беретін адамның Telegram ID нөмірін жіберіңіз.\n\n' +
+      '❌ Болдырмау: /cancel',
+      {
+        inline_keyboard: [[{
+          text: '🔙 Басты мәзір',
+          callback_data: 'adm:home'
+        }]]
+      }
+    );
+
+    await answerCallback(query.id, 'Telegram ID күтілуде.');
+
+    return true;
+  }
+
+  /* Ранг көтеру */
+
+  if (data === 'adm:rank') {
+    adminActions.set(adminId, {
+      action: 'rank_id'
+    });
+
+    await editAdminMessage(
+      chatId,
+      messageId,
+      '🏅 <b>РАНГ КӨТЕРУ</b>\n\n' +
+      'Ранг беретін адамның Telegram ID нөмірін (немесе @username) жіберіңіз.\n\n' +
+      `Ранг: 1-ден ${RK_WINS.length}-ге дейін.\n` +
+      'Тез жолы: <code>/setrank ID РАНГ</code>\n\n' +
       '❌ Болдырмау: /cancel',
       {
         inline_keyboard: [[{
@@ -5423,6 +5556,56 @@ async function handleTelegramWebhook(req, res) {
       }
     }
 
+    /* /setrank ID РАНГ — тек рұқсаты бар админдер */
+
+    if (
+      message.chat.type === 'private' &&
+      message.from &&
+      /^\/setrank(?:@\w+)?(?:\s|$)/i.test(message.text || '')
+    ) {
+      if (hasPermission(message.from.id, 'rank')) {
+        const parts = String(message.text).trim().split(/\s+/);
+        const target = parts[1] ? resolveRankTarget(parts[1]) : null;
+        const usage =
+          `ℹ️ Қолдану: <code>/setrank ID РАНГ</code>\n` +
+          `Мысалы: <code>/setrank 123456789 5</code> (ранг 1–${RK_WINS.length})`;
+
+        let text = usage;
+
+        if (parts.length >= 3) {
+          if (!target) {
+            text = '⚠️ Ойыншы табылмады. Ол ботқа немесе мини аппқа кіруі керек.';
+          } else {
+            const r = await applyRank(target, parts[2]);
+
+            text = r.ok
+              ? r.text
+              : `⚠️ Ранг қате: 1-ден ${RK_WINS.length}-ге дейін бүтін сан жазыңыз.\n\n` + usage;
+          }
+        }
+
+        await telegramApi('sendMessage', {
+          chat_id: message.chat.id,
+          text,
+          parse_mode: 'HTML'
+        });
+
+        res.writeHead(200);
+        return res.end('ok');
+      }
+
+      if (isAdmin(message.from.id)) {
+        await telegramApi('sendMessage', {
+          chat_id: message.chat.id,
+          text: '⛔ Бұл әрекетке рұқсатыңыз жоқ.'
+        });
+
+        res.writeHead(200);
+        return res.end('ok');
+      }
+      // Админ емес адамға ештеңе жауап бермейміз
+    }
+
     /* Админнің ID енгізуі және хабарлама жіберуі */
 
     if (
@@ -5459,6 +5642,8 @@ async function handleTelegramWebhook(req, res) {
           coins_amount: 'coins',
           vip_id: 'vip',
           vip_days: 'vip',
+          rank_id: 'rank',
+          rank_value: 'rank',
           ban_input: 'user_ban'
         }[action.action];
 
@@ -5559,6 +5744,69 @@ async function handleTelegramWebhook(req, res) {
           await telegramApi('sendMessage', {
             chat_id: message.chat.id,
             text: '⚠️ ID қате. Тек сан енгізіңіз.'
+          });
+
+          res.writeHead(200);
+          return res.end('ok');
+        }
+
+        if (action.action === 'rank_id') {
+          const target = resolveRankTarget(input);
+
+          if (!target) {
+            await telegramApi('sendMessage', {
+              chat_id: message.chat.id,
+              text:
+                '⚠️ Ойыншы табылмады. Ол ботқа немесе мини аппқа кіруі керек.\n' +
+                'Басқа ID/@username жіберіңіз немесе /cancel.'
+            });
+
+            res.writeHead(200);
+            return res.end('ok');
+          }
+
+          adminActions.set(adminId, {
+            action: 'rank_value',
+            target
+          });
+
+          const cur = rkTier(rkSeasonWins(target)) + 1;
+
+          await telegramApi('sendMessage', {
+            chat_id: message.chat.id,
+            text:
+              '🏅 <b>РАНГ</b>\n\n' +
+              `🆔 ID: <code>${escapeHtml(target)}</code>\n` +
+              `Қазіргі ранг: <b>${cur}</b>\n\n` +
+              `Қандай ранг қою керек? 1-ден ${RK_WINS.length}-ге дейін сан жіберіңіз.\n\n` +
+              '❌ Болдырмау: /cancel',
+            parse_mode: 'HTML'
+          });
+
+          res.writeHead(200);
+          return res.end('ok');
+        }
+
+        if (action.action === 'rank_value') {
+          const r = await applyRank(action.target, input);
+
+          if (!r.ok) {
+            await telegramApi('sendMessage', {
+              chat_id: message.chat.id,
+              text: `⚠️ Ранг қате: 1-ден ${RK_WINS.length}-ге дейін бүтін сан жіберіңіз немесе /cancel.`
+            });
+
+            res.writeHead(200);
+            return res.end('ok');
+          }
+
+          adminActions.delete(adminId);
+
+          await telegramApi('sendMessage', {
+            chat_id: message.chat.id,
+            text: r.text,
+            parse_mode: 'HTML',
+            reply_markup: adminKeyboard(adminId)
           });
 
           res.writeHead(200);
