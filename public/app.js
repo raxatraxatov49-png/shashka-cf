@@ -267,23 +267,23 @@ const I18N = {
     "vipOn": "VIP белсенді",
     "vipTitle": "Shashka VIP",
     "vipNew": "ЖАҢА",
-    "vipSub": "30 күн VIP — 20 000 сум",
+    "vipSub": "10 күн VIP — 5 дос шақырып ал",
     "vipP1": "Ойынды қарағанда чатқа жазу",
     "vipP2": "Барлық тақта түрлері",
     "vipP3": "Барлық тас түрлері",
     "vipP4": "Профильде VIP жазуы мен тәжі",
-    "vipP5": "Мерзімі: 30 күн",
+    "vipP5": "Мерзімі: 10 күн",
     "vipBuy": "{n} Stars / ай",
     "vipRenew": "Ұзарту: {n} Stars",
     "vipNote": "Төлем Telegram Stars арқылы жасалады",
     "vipLeft": "VIP белсенді: {n} күн қалды",
     "vipPaid": "VIP қосылды! Рахмет 👑",
-    "vipInvBtn": "Сатып алу",
+    "vipInvBtn": "Дос шақыру",
     "vipBanTxt": "Сен де басқалардай VIP алғың келе ме?",
     "vipBanYes": "Иә",
     "joinGroup": "LUDO KING ОЙНАУ",
     "groupDesc": "🎲 Бұл — Лудо ойнау боты! Басып, Telegram-да Лудо ботына өтіңіз және басқа ойыншылармен бірге Лудо ойнаңыз.",
-    "vipInvNote": "30 күндік VIP — 20 000 сум. Сатып алу үшін төмендегі «Сатып алу» батырмасын басып, әкімшіге Telegram-да жеке чатқа жазыңыз. Төлем туралы келісіп, әкімші VIP-ті профиліңізге қосады.",
+    "vipInvNote": "5 досыңды шақырып, 10 күнге VIP ал. Бұрын қосылған достар есепке алынбайды, санау 0-ден басталады. 10 күн біткен соң қайтадан 5 дос шақырып, тағы 10 күнге ала аласың.",
     "vipInvProg": "Шақырылды: {a} / {n}",
     "vipRefGot": "👑 +{n} VIP 🎉",
     "watchBanner": "Сіз ойынды қарап отырсыз",
@@ -511,23 +511,23 @@ const I18N = {
       "vipOn": "VIP белсенди",
       "vipTitle": "Shashka VIP",
       "vipNew": "ЖАҢА",
-      "vipSub": "30 күн VIP — 20 000 сум",
+      "vipSub": "10 күн VIP — 5 дос шақырып ал",
       "vipP1": "Ойынды қарағанда чатқа жазыу",
       "vipP2": "Барлық тақта түрлери",
       "vipP3": "Барлық тас түрлери",
       "vipP4": "Профильде VIP жазыуы ҳәм таж",
-      "vipP5": "Мүддети: 30 күн",
+      "vipP5": "Мүддети: 10 күн",
       "vipBuy": "{n} Stars / ай",
       "vipRenew": "Узартыу: {n} Stars",
       "vipNote": "Төлем Telegram Stars арқалы әмелге асырылады",
       "vipLeft": "VIP белсенди: {n} күн қалды",
       "vipPaid": "VIP қосылды! Рахмет 👑",
-      "vipInvBtn": "Сатып алыў",
+      "vipInvBtn": "Дос шақырыў",
       "vipBanTxt": "Сиз де басқалардай VIP алғыңыз келе ме?",
       "vipBanYes": "Ийә",
     "joinGroup": "LUDO KING OYNAW",
     "groupDesc": "🎲 Bul — Ludo oynaw boti! Basıń, Telegramda Ludo botına ótiń hám basqa oyınshılar menen birge Ludo oynań.",
-      "vipInvNote": "30 күнлик VIP — 20 000 сум. Сатып алыў ушын төмендеги «Сатып алыў» туймесин басып, әкимшиге Telegram-да жеке чатқа жазың. Төлем ҳаққында келисип, әкимши VIP-ти профилиңизге қосады.",
+      "vipInvNote": "5 досыңды шақырып, 10 күнге VIP ал. Бурын қосылған дослар есапқа алынбайды, санаў 0 ден баслананады. 10 күн питкен соң қайтадан 5 дос шақырып, тағы 10 күнге алыўға болады.",
       "vipInvProg": "Шақырылды: {a} / {n}",
       "vipRefGot": "👑 +{n} VIP 🎉",
       "watchBanner": "Сиз ойынды қарап отырсыз",
@@ -755,23 +755,23 @@ const I18N = {
     "vipOn": "VIP faol",
     "vipTitle": "Shashka VIP",
     "vipNew": "YANGI",
-    "vipSub": "30 kunlik VIP — 20 000 so‘m",
+    "vipSub": "5 ta do‘st taklif qilib, 10 kunga VIP oling",
     "vipP1": "O‘yinni kuzatayotganda chatga yozish",
     "vipP2": "Barcha taxta turlari",
     "vipP3": "Barcha tosh turlari",
     "vipP4": "Profilda VIP yozuvi va toj",
-    "vipP5": "Muddati: 30 kun",
+    "vipP5": "Muddati: 10 kun",
     "vipBuy": "{n} Stars / oy",
     "vipRenew": "Uzaytirish: {n} Stars",
     "vipNote": "To‘lov Telegram Stars orqali amalga oshiriladi",
     "vipLeft": "VIP faol: {n} kun qoldi",
     "vipPaid": "VIP yoqildi! Rahmat 👑",
-    "vipInvBtn": "Sotib olish",
+    "vipInvBtn": "Do‘st taklif qilish",
     "vipBanTxt": "Sen ham boshqalardek VIP olishni xohlaysanmi?",
     "vipBanYes": "Ha",
     "joinGroup": "LUDO KING O‘YNASH",
     "groupDesc": "🎲 Bu — Ludo o‘ynash boti! Bosing, Telegramda Ludo botiga o‘ting va boshqa o‘yinchilar bilan birga Ludo o‘ynang.",
-    "vipInvNote": "30 kunlik VIP — 20 000 so‘m. Sotib olish uchun pastdagi «Sotib olish» tugmasini bosib, adminga Telegram’da shaxsiy chatga yozing. To‘lov haqida kelishgach, admin VIP’ni profilingizga qo‘shadi.",
+    "vipInvNote": "5 ta do‘stingizni taklif qilib, 10 kunga VIP oling. Avval qo‘shilgan do‘stlar hisobga olinmaydi, hisob 0 dan boshlanadi. 10 kun tugagach, yana 5 ta do‘st taklif qilib, yana 10 kunga olishingiz mumkin.",
     "vipInvProg": "Taklif qilindi: {a} / {n}",
     "vipRefGot": "👑 +{n} VIP 🎉",
     "watchBanner": "Siz o‘yinni kuzatyapsiz",
@@ -999,23 +999,23 @@ const I18N = {
     "vipOn": "VIP активен",
     "vipTitle": "Shashka VIP",
     "vipNew": "НОВОЕ",
-    "vipSub": "VIP на 30 дней — 20 000 сум",
+    "vipSub": "Пригласи 5 друзей — получи VIP на 10 дней",
     "vipP1": "Писать в чат при просмотре игры",
     "vipP2": "Все виды досок",
     "vipP3": "Все виды шашек",
     "vipP4": "Надпись VIP и корона в профиле",
-    "vipP5": "Срок: 30 дней",
+    "vipP5": "Срок: 10 дней",
     "vipBuy": "{n} Stars / мес",
     "vipRenew": "Продлить: {n} Stars",
     "vipNote": "Оплата через Telegram Stars",
     "vipLeft": "VIP активен: осталось {n} дн.",
     "vipPaid": "VIP подключён! Спасибо 👑",
-    "vipInvBtn": "Купить",
+    "vipInvBtn": "Пригласить друзей",
     "vipBanTxt": "Хочешь VIP, как у других?",
     "vipBanYes": "Да",
     "joinGroup": "ИГРАТЬ В LUDO KING",
     "groupDesc": "🎲 Это — бот для игры в Лудо! Нажмите, перейдите в бота Ludo в Telegram и играйте с другими игроками.",
-    "vipInvNote": "VIP на 30 дней — 20 000 сум. Чтобы купить, нажмите кнопку «Купить» ниже и напишите админу в личные сообщения Telegram. После согласования оплаты админ добавит VIP в ваш профиль.",
+    "vipInvNote": "Пригласи 5 друзей и получи VIP на 10 дней. Ранее добавленные друзья не учитываются, отсчёт начинается с 0. Когда 10 дней закончатся, можно снова пригласить 5 друзей и получить ещё 10 дней.",
     "vipInvProg": "Приглашено: {a} / {n}",
     "vipRefGot": "👑 +{n} VIP 🎉",
     "watchBanner": "Вы наблюдаете за игрой",
@@ -4723,13 +4723,12 @@ function renderVip() {
     : tr('vipSub');
 
   $('vipPrice').textContent = tr('vipInvBtn');
-  // дос шақыру прогресі жасырылады (VIP тек сатып алу арқылы)
-  $('vipInvProg').style.display = 'none';
-  {
-    const tr0 = $('vipInvBar').parentElement;
-    if (tr0 && !tr0.contains($('btnVipBuy'))) tr0.style.display = 'none';
-    else $('vipInvBar').style.display = 'none';
-  }
+  $('vipInvProg').textContent = tr('vipInvProg', {
+    a: m.vipProg || 0,
+    n: m.vipNeed || 5
+  });
+  $('vipInvBar').style.width =
+    Math.round(((m.vipProg || 0) / (m.vipNeed || 5)) * 100) + '%';
 
   // Басты экрандағы өз профилі
   if (S.me) {
@@ -4836,22 +4835,9 @@ function startCoolTick() {
   }, 1000);
 }
 
-// VIP тек әкімші арқылы сатып алынады: батырма әкімшімен жеке чатты ашады
-const ADMIN_CONTACT = 'https://t.me/nevroys';
-function openAdminChat() {
-  try {
-    if (tg && tg.openTelegramLink) tg.openTelegramLink(ADMIN_CONTACT);
-    else window.open(ADMIN_CONTACT, '_blank');
-  } catch (e) {
-    window.open(ADMIN_CONTACT, '_blank');
-  }
-}
-
-// «Дос шақыру» белгісі мен прогресс жолағы енді қажет емес: батырма «Сатып алу» болады
-$('btnVipBuy').innerHTML = '<span style="margin-right:8px">💬</span><span id="vipPrice"></span>';
 $('btnVipBuy').onclick = () => {
   haptic('light');
-  openAdminChat();
+  shareRefLink();
 };
 
 /* ================= РАНГ ================= */
