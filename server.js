@@ -53,7 +53,6 @@ const REDIS_PREFIX = process.env.REDIS_PREFIX || 'shashka:';
 const GROUPS_FILE = path.join(DATA_DIR, 'groups.json');
 const ADMINS_FILE = path.join(DATA_DIR, 'admins.json');
 const BOT_FILE = path.join(DATA_DIR, 'botwins.json');
-const VIPRESET_FILE = path.join(DATA_DIR, 'vipreset.json');   // бір реттік «барлық VIP-ті алып тастау» белгісі
 
 // Ботпен ойнау: жеңіс сыйлығы, күніне неше жеңіске дейін койн беріледі, жүріске ойлану уақыты (мс)
 const BOT_REWARD = 250;
@@ -479,19 +478,6 @@ const stats = {
 const SHOP_FILE = path.join(DATA_DIR, 'shop.json');
 
 const saveShop = data => storeSave('shop', SHOP_FILE, data);
-
-// дүкен деректерінің ішінен барлық vipUntil өрісін тауып нөлдейді (құрылым қандай болса да жұмыс істейді)
-function wipeVipDeep(node, seen = new Set()) {
-  if (!node || typeof node !== 'object' || seen.has(node)) return 0;
-  seen.add(node);
-  let n = 0;
-  for (const k of Object.keys(node)) {
-    const v = node[k];
-    if (k === 'vipUntil' && typeof v === 'number' && v > 0) { node[k] = 0; n++; }
-    else if (v && typeof v === 'object') n += wipeVipDeep(v, seen);
-  }
-  return n;
-}
 
 let shop = createShop({}, saveShop);
 
@@ -1255,7 +1241,7 @@ async function initStorage() {
       const [
         adminData, groupData, blockedData, bannedData, statsData, langData,
         ratingData, grData, shopData, unreachableData, profileData, payRaw,
-        botData, vipResetData
+        botData
       ] = await storeLoadMany([
         ['admins', ADMINS_FILE, []],
         ['groups', GROUPS_FILE, []],
@@ -1270,16 +1256,8 @@ async function initStorage() {
         ['profiles', PROFILES_FILE, {}],
         ['payments', PAY_FILE, null],
         ['botwins', BOT_FILE, null],
-        ['vipreset', VIPRESET_FILE, null],
       ]);
 
-      // VIP енді тек әкімші арқылы сатылады: қазіргі барлық VIP бір рет алынып тасталады (белгі сақталады, қайта іске қосқанда қайталанбайды)
-      if (!vipResetData) {
-        const cleared = wipeVipDeep(shopData);
-        storeSave('vipreset', VIPRESET_FILE, { at: Date.now(), cleared });
-        if (cleared) saveShop(shopData);
-        bootNote('VIP алынып тасталды: ' + cleared + ' адам');
-      }
       shop = createShop(shopData, saveShop);
       if (botData && typeof botData === 'object' && botData.users) botDaily = botData;
 
@@ -7890,7 +7868,7 @@ function handle(u, m) {
       return createCoinInvoice(u, m.pack);
 
     case 'vip_buy':
-      return;   // VIP тек әкімші арқылы сатып алынады (Stars арқылы төлем өшірілді)
+      return createVipInvoice(u);
 
     case 'piece_buy':
       return createPieceInvoice(u, String(m.id));
